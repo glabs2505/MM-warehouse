@@ -1,0 +1,417 @@
+{
+    "name": "W3A - Nhan Dat Lich Khach",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "dat-lich",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "node-001",
+        "name": "Webhook - Nhan Booking",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [200, 300]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You
+  are a booking assistant for a beauty salon in Sydney. Extract booking info from the customer message. Return ONLY valid JSON with these
+  fields: customer_name (string), service (string), date (YYYY-MM-DD, today is {{ $today.format('YYYY-MM-DD') }}), time (HH:mm), people
+  (number), phone (string or 'not provided'), complete (boolean, true only if name+service+date+time ALL present), missing (array of
+  missing field names). No markdown, just raw JSON.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.body.message
+   }}\"\n    }\n  ]\n}",
+          "options": {}
+        },
+        "id": "node-002",
+        "name": "ChatGPT - Parse Booking",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [420, 300],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "REPLACE_OPENAI_CRED_ID",
+            "name": "OpenAI Header Auth"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const raw = $input.first().json.choices[0].message.content;\nconst cleaned = raw.replace(/```json|```/g,
+  '').trim();\nconst booking = JSON.parse(cleaned);\nconst bookingId = 'BK' + Date.now();\nreturn [{ json: { ...booking, booking_id:
+  bookingId } }];"
+        },
+        "id": "node-003",
+        "name": "Code - Extract + Generate ID",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [640, 300]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+            "conditions": [
+              {
+                "id": "cond-001",
+                "leftValue": "={{ $json.complete }}",
+                "rightValue": true,
+                "operator": { "type": "boolean", "operation": "equals" }
+              }
+            ],
+            "combinator": "and"
+          }
+        },
+        "id": "node-004",
+        "name": "IF - Du Thong Tin?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [860, 300]
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": { "__rl": true, "value": "REPLACE_YOUR_SHEET_ID", "mode": "id" },
+          "sheetName": { "__rl": true, "value": "PendingBookings", "mode": "name" },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "booking_id": "={{ $json.booking_id }}",
+              "customer_name": "={{ $json.customer_name }}",
+              "service": "={{ $json.service }}",
+              "date": "={{ $json.date }}",
+              "time": "={{ $json.time }}",
+              "people": "={{ $json.people }}",
+              "phone": "={{ $json.phone }}",
+              "status": "pending",
+              "created_at": "={{ $now.toISO() }}"
+            }
+          },
+          "options": {}
+        },
+        "id": "node-005",
+        "name": "Sheets - Luu Booking",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [1080, 200],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "REPLACE_SHEETS_CRED_ID",
+            "name": "Google Sheets"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "REPLACE_YOUR_TELEGRAM_CHAT_ID",
+          "text": "=🔔 *ĐẶT LỊCH MỚI*\n\n👤 Khách: {{ $json.customer_name }}\n💆 Dịch vụ: {{ $json.service }}\n📅 Ngày: {{ $json.date
+  }}\n⏰ Giờ: {{ $json.time }}\n👥 Số người: {{ $json.people }}\n📞 SĐT: {{ $json.phone }}\n🆔 Mã: `{{ $json.booking_id }}`\n\n_Vui lòng
+  xác nhận bên dưới:_",
+          "additionalFields": {
+            "parse_mode": "Markdown",
+            "reply_markup": "={{ JSON.stringify({ \"inline_keyboard\": [[{ \"text\": \"✅ DUYỆT\", \"callback_data\": \"approve_\" +
+  $json.booking_id }, { \"text\": \"❌ TỪ CHỐI\", \"callback_data\": \"reject_\" + $json.booking_id }]] }) }}"
+          }
+        },
+        "id": "node-006",
+        "name": "Telegram - Gui Chu Tiem",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [1300, 200],
+        "credentials": {
+          "telegramApi": {
+            "id": "REPLACE_TELEGRAM_CRED_ID",
+            "name": "Telegram Bot"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "text",
+          "responseBody": "Cảm ơn! Chúng tôi đang xử lý yêu cầu của bạn."
+        },
+        "id": "node-007",
+        "name": "Response - OK",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [1520, 200]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.openai.com/v1/chat/completions",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You
+  are a friendly booking assistant for a beauty salon in Sydney. Politely ask the customer for the missing booking information in 1-2
+  sentences. Missing fields: {{ $json.missing.join(', ') }}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Generate a
+  polite message asking for the missing info.\"\n    }\n  ]\n}",
+          "options": {}
+        },
+        "id": "node-008",
+        "name": "ChatGPT - Hoi Lai Khach",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [1080, 400],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "REPLACE_OPENAI_CRED_ID",
+            "name": "OpenAI Header Auth"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const reply = $input.first().json.choices[0].message.content;\nreturn [{ json: { reply_message: reply } }];"
+        },
+        "id": "node-009",
+        "name": "Code - Get Reply Text",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [1300, 400]
+      },
+      {
+        "parameters": {
+          "respondWith": "text",
+          "responseBody": "={{ $json.reply_message }}"
+        },
+        "id": "node-010",
+        "name": "Response - Hoi Lai",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [1520, 400]
+      }
+    ],
+    "connections": {
+      "Webhook - Nhan Booking": {
+        "main": [[{ "node": "ChatGPT - Parse Booking", "type": "main", "index": 0 }]]
+      },
+      "ChatGPT - Parse Booking": {
+        "main": [[{ "node": "Code - Extract + Generate ID", "type": "main", "index": 0 }]]
+      },
+      "Code - Extract + Generate ID": {
+        "main": [[{ "node": "IF - Du Thong Tin?", "type": "main", "index": 0 }]]
+      },
+      "IF - Du Thong Tin?": {
+        "main": [
+          [{ "node": "Sheets - Luu Booking", "type": "main", "index": 0 }],
+          [{ "node": "ChatGPT - Hoi Lai Khach", "type": "main", "index": 0 }]
+        ]
+      },
+      "Sheets - Luu Booking": {
+        "main": [[{ "node": "Telegram - Gui Chu Tiem", "type": "main", "index": 0 }]]
+      },
+      "Telegram - Gui Chu Tiem": {
+        "main": [[{ "node": "Response - OK", "type": "main", "index": 0 }]]
+      },
+      "ChatGPT - Hoi Lai Khach": {
+        "main": [[{ "node": "Code - Get Reply Text", "type": "main", "index": 0 }]]
+      },
+      "Code - Get Reply Text": {
+        "main": [[{ "node": "Response - Hoi Lai", "type": "main", "index": 0 }]]
+      }
+    },
+    "active": false,
+    "settings": { "executionOrder": "v1" }
+  }
+
+  ---
+  WORKFLOW 3B — Chủ Tiệm Phản Hồi
+
+  {
+    "name": "W3B - Chu Tiem Phan Hoi",
+    "nodes": [
+      {
+        "parameters": {
+          "updates": ["callback_query"],
+          "additionalFields": {}
+        },
+        "id": "node-b01",
+        "name": "Telegram Trigger - Button",
+        "type": "n8n-nodes-base.telegramTrigger",
+        "typeVersion": 1.1,
+        "position": [200, 300],
+        "webhookId": "REPLACE_UNIQUE_WEBHOOK_ID",
+        "credentials": {
+          "telegramApi": {
+            "id": "REPLACE_TELEGRAM_CRED_ID",
+            "name": "Telegram Bot"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $input.first().json.callback_query;\nconst callbackData = data.data;\nconst parts =
+  callbackData.split('_');\nconst action = parts[0];\nconst bookingId = parts.slice(1).join('_');\nreturn [{ json: { action, booking_id:
+  bookingId, from_name: data.from.first_name, message_id: data.message.message_id, chat_id: data.message.chat.id } }];"
+        },
+        "id": "node-b02",
+        "name": "Code - Extract Action",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [420, 300]
+      },
+      {
+        "parameters": {
+          "operation": "read",
+          "documentId": { "__rl": true, "value": "REPLACE_YOUR_SHEET_ID", "mode": "id" },
+          "sheetName": { "__rl": true, "value": "PendingBookings", "mode": "name" },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "booking_id",
+                "lookupValue": "={{ $json.booking_id }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "node-b03",
+        "name": "Sheets - Lay Booking",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [640, 300],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "REPLACE_SHEETS_CRED_ID",
+            "name": "Google Sheets"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const action = $('Code - Extract Action').first().json.action;\nconst booking = $input.first().json;\nconst meta =
+  $('Code - Extract Action').first().json;\nreturn [{ json: { ...booking, action, chat_id: meta.chat_id, message_id: meta.message_id } }];"
+        },
+        "id": "node-b04",
+        "name": "Code - Merge Data",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [860, 300]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+            "conditions": [
+              {
+                "id": "cond-b01",
+                "leftValue": "={{ $json.action }}",
+                "rightValue": "approve",
+                "operator": { "type": "string", "operation": "equals" }
+              }
+            ],
+            "combinator": "and"
+          }
+        },
+        "id": "node-b05",
+        "name": "IF - Duyet hay Tu Choi?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [1080, 300]
+      },
+      {
+        "parameters": {
+          "calendar": { "__rl": true, "value": "primary", "mode": "list", "cachedResultName": "primary" },
+          "start": "={{ $json.date + 'T' + $json.time + ':00' }}",
+          "end": "={{ $json.date + 'T' + ($json.time.split(':')[0] * 1 + 1).toString().padStart(2,'0') + ':' + $json.time.split(':')[1] +
+  ':00' }}",
+          "additionalFields": {
+            "summary": "={{ $json.service + ' - ' + $json.customer_name + ' (' + $json.people + ' người)' }}",
+            "description": "=Đặt lịch ID: {{ $json.booking_id }}\nKhách: {{ $json.customer_name }}\nDịch vụ: {{ $json.service }}\nSĐT: {{
+  $json.phone }}",
+            "location": "Cabramatta NSW 2166"
+          }
+        },
+        "id": "node-b06",
+        "name": "Google Calendar - Tao Event",
+        "type": "n8n-nodes-base.googleCalendar",
+        "typeVersion": 1.3,
+        "position": [1300, 200],
+        "credentials": {
+          "googleCalendarOAuth2Api": {
+            "id": "REPLACE_CALENDAR_CRED_ID",
+            "name": "Google Calendar"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Code - Merge Data').first().json.chat_id }}",
+          "text": "=✅ *ĐÃ DUYỆT*\n\n👤 {{ $('Code - Merge Data').first().json.customer_name }}\n💆 {{ $('Code - Merge
+  Data').first().json.service }}\n📅 {{ $('Code - Merge Data').first().json.date }} lúc {{ $('Code - Merge Data').first().json.time
+  }}\n\n📅 Đã thêm vào Google Calendar!",
+          "additionalFields": {
+            "parse_mode": "Markdown"
+          }
+        },
+        "id": "node-b07",
+        "name": "Telegram - Bao Chu Da Duyet",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [1520, 200],
+        "credentials": {
+          "telegramApi": {
+            "id": "REPLACE_TELEGRAM_CRED_ID",
+            "name": "Telegram Bot"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "chatId": "={{ $('Code - Merge Data').first().json.chat_id }}",
+          "text": "=❌ *ĐÃ TỪ CHỐI*\n\n👤 {{ $('Code - Merge Data').first().json.customer_name }}\n💆 {{ $('Code - Merge
+  Data').first().json.service }}\n📅 {{ $('Code - Merge Data').first().json.date }} lúc {{ $('Code - Merge Data').first().json.time
+  }}\n\n_Khách sẽ được thông báo để đặt lại._",
+          "additionalFields": {
+            "parse_mode": "Markdown"
+          }
+        },
+        "id": "node-b08",
+        "name": "Telegram - Bao Chu Da Tu Choi",
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [1300, 400],
+        "credentials": {
+          "telegramApi": {
+            "id": "REPLACE_TELEGRAM_CRED_ID",
+            "name": "Telegram Bot"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Telegram Trigger - Button": {
+        "main": [[{ "node": "Code - Extract Action", "type": "main", "index": 0 }]]
+      },
+      "Code - Extract Action": {
+        "main": [[{ "node": "Sheets - Lay Booking", "type": "main", "index": 0 }]]
+      },
+      "Sheets - Lay Booking": {
+        "main": [[{ "node": "Code - Merge Data", "type": "main", "index": 0 }]]
+      },
+      "Code - Merge Data": {
+        "main": [[{ "node": "IF - Duyet hay Tu Choi?", "type": "main", "index": 0 }]]
+      },
+      "IF - Duyet hay Tu Choi?": {
+        "main": [
+          [{ "node": "Google Calendar - Tao Event", "type": "main", "index": 0 }],
+          [{ "node": "Telegram - Bao Chu Da Tu Choi", "type": "main", "index": 0 }]
+        ]
+      },
+      "Google Calendar - Tao Event": {
+        "main": [[{ "node": "Telegram - Bao Chu Da Duyet", "type": "main", "index": 0 }]]
+      }
+    },
+    "active": false,
+    "settings": { "executionOrder": "v1" }
+  }

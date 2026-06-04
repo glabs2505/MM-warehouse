@@ -1,0 +1,60 @@
+{
+  "_comment": "Test payload mô phỏng tin nhắn Telegram gửi đến workflow",
+  "_usage": "Dùng để test thủ công trong n8n: Click 'Test workflow' → paste JSON này vào Telegram Trigger node",
+
+  "update_id": 123456789,
+  "message": {
+    "message_id": 1001,
+    "from": {
+      "id": 987654321,
+      "is_bot": false,
+      "first_name": "Adam",
+      "username": "adam_test",
+      "language_code": "vi"
+    },
+    "chat": {
+      "id": 987654321,
+      "first_name": "Adam",
+      "username": "adam_test",
+      "type": "private"
+    },
+    "date": 1748563200,
+    "text": "Massage thư giãn tại Sunrise Relax Massage - điểm đến lý tưởng để xả stress sau một tuần làm việc mệt mỏi. Chúng tôi cung cấp dịch vụ massage chuyên nghiệp với các kỹ thuật truyền thống Việt Nam kết hợp hiện đại, giúp bạn phục hồi năng lượng và tìm lại sự cân bằng trong cuộc sống."
+  },
+
+  "_test_scripts": {
+    "script_massage": "Massage thư giãn tại Sunrise Relax Massage - điểm đến lý tưởng để xả stress sau một tuần làm việc mệt mỏi. Chúng tôi cung cấp dịch vụ massage chuyên nghiệp với các kỹ thuật truyền thống Việt Nam kết hợp hiện đại, giúp bạn phục hồi năng lượng và tìm lại sự cân bằng trong cuộc sống.",
+
+    "script_bds": "Căn hộ 2 phòng ngủ tại Cabramatta giá chỉ 450,000 đô. Vị trí thuận lợi, gần chợ Việt Nam, trường học và bệnh viện. Đây là cơ hội đầu tư tốt cho gia đình bạn. Liên hệ ngay để được tư vấn miễn phí.",
+
+    "script_general": "Bạn có biết rằng chỉ cần 10 phút tập thể dục mỗi ngày có thể thay đổi hoàn toàn sức khoẻ của bạn? Nghiên cứu khoa học chứng minh rằng vận động nhẹ nhàng mỗi sáng giúp tăng cường hệ miễn dịch, cải thiện tâm trạng và kéo dài tuổi thọ. Hãy bắt đầu từ hôm nay!"
+  },
+
+  "_expected_flow": [
+    "1. Telegram Trigger nhận message",
+    "2. Extract Input: lấy text và chatId",
+    "3. Has Text? → TRUE → tiếp tục",
+    "4. Telegram gửi thông báo 'Đang xử lý...'",
+    "5. GPT viết lại script 60 giây",
+    "6. OpenAI TTS tạo file audio MP3",
+    "7. Upload MP3 lên tmpfiles.org → nhận URL",
+    "8. Fix URL: thêm /dl/ vào path",
+    "9. Gửi job đến Fal.ai Infinitalk → nhận request_id",
+    "10. Code node: poll mỗi 30s cho đến khi COMPLETED",
+    "11. Facebook: đăng video qua file_url",
+    "12. TikTok: init publish với PULL_FROM_URL",
+    "13. Google Sheets: ghi log",
+    "14. Telegram: thông báo thành công với video URL"
+  ],
+
+  "_curl_test_fal": {
+    "_description": "Test Fal.ai Infinitalk thủ công (thay các giá trị YOUR_*):",
+    "command": "curl -X POST https://queue.fal.run/fal-ai/infinitalk -H \"Authorization: Key YOUR_FAL_API_KEY\" -H \"Content-Type: application/json\" -d \"{\\\"avatar_image_url\\\":\\\"https://YOUR_AVATAR_URL.jpg\\\",\\\"audio_url\\\":\\\"https://YOUR_AUDIO_URL.mp3\\\"}\"",
+    "expected_response": {
+      "request_id": "abc123-def456",
+      "response_url": "https://queue.fal.run/fal-ai/infinitalk/requests/abc123/response",
+      "status_url": "https://queue.fal.run/fal-ai/infinitalk/requests/abc123/status",
+      "cancel_url": "https://queue.fal.run/fal-ai/infinitalk/requests/abc123/cancel"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+# Sensitive files
+.env
+*.env
+api-keys-master.env
+credentials.md
+
+# n8n data (contains encrypted credentials DB)
+.n8n/
+
+# Node
+node_modules/
+
+# System / Windows user profile noise
+AppData/
+NTUSER.DAT*
+ntuser.*
+*.LOG1
+*.LOG2
+
+# Claude session data
+.claude.json
+.claude.json.backup
+.claude/
+
+# Other tools
+.cargo/
+.rustup/
+.cache/
+.config/
+.gemini/
+.lmstudio/
+.local/
+.vscode/
+.vscode-shared/
+.copilot/
+.streamlit/
+.antigravitycli/
+.ms-ad/
+.Ld9VirtualBox/
+
+# Windows symlinks / junk
+Application\ Data
+Cookies
+Local\ Settings
+My\ Documents
+NetHood
+PrintHood
+Recent
+SendTo
+Start\ Menu
+Templates
+ansel/
+
+# Embedded git repos (manage separately)
+cake/cake/
+github.repos/
+
+# Large model files
+*.gguf
+*.bin
+*.safetensors
+
+# Misc
+*.zip
+*.bat
+*.ps1
+*.txt
+*.log
+console.log*
+gemini-code-*.txt
+WPS\ Cloud\ Files/
+WPSDrive/
+CapCut/
+CapCut\ Drafts/
+Contacts/
+Desktop/
+Documents/
+Downloads/
+Favorites/
+Links/
+Music/
+OneDrive/
+Saved\ Games/
+Searches/
+Videos/

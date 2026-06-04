@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portfolio cá nhân - Frontend Developer chuyên nghiệp với kinh nghiệm xây dựng giao diện hiện đại." />
+  <meta name="keywords" content="frontend developer, web developer, portfolio, HTML, CSS, JavaScript" />
+  <meta name="author" content="Your Name" />
+  <meta property="og:title" content="Portfolio | Your Name" />
+  <meta property="og:description" content="Frontend Developer chuyên nghiệp" />
+  <meta property="og:type" content="website" />
+  <title>Portfolio | Your Name</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-logo">YN<span class="dot">.</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <p class="hero-greeting" data-reveal>Xin chào, tôi là</p>
+      <h1 class="hero-name" data-reveal>Your Name<span class="dot">.</span></h1>
+      <h2 class="hero-title" data-reveal>Frontend Developer</h2>
+      <p class="hero-desc" data-reveal>
+        Tôi xây dựng những trải nghiệm web đẹp, nhanh và có thể truy cập được.
+        Tập trung vào thiết kế tối giản và hiệu năng cao.
+      </p>
+      <div class="hero-cta" data-reveal>
+        <a href="#projects" class="btn btn-primary">Xem dự án</a>
+        <a href="#contact" class="btn btn-ghost">Liên hệ</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span></span>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2 class="section-title" data-reveal>About<span class="dot">.</span></h2>
+      <div class="about-grid">
+        <div class="about-text" data-reveal>
+          <p>
+            Tôi là một Frontend Developer đam mê tạo ra những giao diện người dùng
+            trực quan và hiệu quả. Với nền tảng vững chắc trong HTML, CSS và JavaScript,
+            tôi tập trung vào việc cầu nối giữa thiết kế và kỹ thuật.
+          </p>
+          <p>
+            Hiện tại tôi đang mở rộng kỹ năng sang các framework hiện đại và
+            tìm kiếm cơ hội để đóng góp vào những dự án có tác động thực sự.
+          </p>
+          <div class="about-stats">
+            <div class="stat">
+              <span class="stat-number" data-count="15">0</span>
+              <span class="stat-label">Dự án hoàn thành</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number" data-count="3">0</span>
+              <span class="stat-label">Năm kinh nghiệm</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number" data-count="8">0</span>
+              <span class="stat-label">Khách hàng</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-image" data-reveal>
+          <div class="image-frame">
+            <div class="image-placeholder">
+              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="38" r="18" stroke="currentColor" stroke-width="2"/>
+                <path d="M14 86c0-19.882 16.118-36 36-36s36 16.118 36 36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Skills<span class="dot">.</span></h2>
+      <div class="skills-grid">
+        <div class="skill-card" data-reveal>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3>HTML5</h3>
+          <p>Semantic markup, accessibility, SEO optimization</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+        </div>
+        <div class="skill-card" data-reveal>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3>CSS3</h3>
+          <p>Flexbox, Grid, Animations, Responsive Design</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+        </div>
+        <div class="skill-card" data-reveal>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3>JavaScript</h3>
+          <p>ES6+, DOM manipulation, Async/Await, APIs</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+        </div>
+        <div class="skill-card" data-reveal>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <h3>Responsive</h3>
+          <p>Mobile-first design, cross-browser compatibility</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+        </div>
+        <div class="skill-card" data-reveal>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          </div>
+          <h3>Performance</h3>
+          <p>Lighthouse optimization, lazy loading, caching</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+        </div>
+        <div class="skill-card" data-reveal>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77"/></svg>
+          </div>
+          <h3>Git & Tools</h3>
+          <p>Version control, CI/CD, build tools, npm</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="section">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Projects<span class="dot">.</span></h2>
+      <div class="projects-grid">
+
+        <article class="project-card" data-reveal>
+          <div class="project-tag">Featured</div>
+          <h3>E-Commerce Dashboard</h3>
+          <p>Dashboard quản lý bán hàng với biểu đồ real-time, dark mode và responsive hoàn toàn.</p>
+          <div class="project-tech">
+            <span>HTML</span><span>CSS</span><span>JavaScript</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link">Live Demo →</a>
+            <a href="#" class="project-link project-link-ghost">GitHub</a>
+          </div>
+        </article>
+
+        <article class="project-card" data-reveal>
+          <div class="project-tag">UI/UX</div>
+          <h3>Weather App</h3>
+          <p>Ứng dụng thời tiết với animation mượt mà, tích hợp OpenWeather API và geolocation.</p>
+          <div class="project-tech">
+            <span>HTML</span><span>CSS</span><span>API</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link">Live Demo →</a>
+            <a href="#" class="project-link project-link-ghost">GitHub</a>
+          </div>
+        </article>
+
+        <article class="project-card" data-reveal>
+          <div class="project-tag">Tool</div>
+          <h3>Task Manager</h3>
+          <p>Ứng dụng quản lý công việc với drag-and-drop, localStorage và filter thông minh.</p>
+          <div class="project-tech">
+            <span>JavaScript</span><span>CSS Grid</span><span>LocalStorage</span>
+          </div>
+          <div class="project-links">
+            <a href="#" class="project-link">Live Demo →</a>
+            <a href="#" class="project-link project-link-ghost">GitHub</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Contact<span class="dot">.</span></h2>
+      <div class="contact-wrapper" data-reveal>
+        <p class="contact-desc">
+          Bạn có dự án muốn hợp tác? Hãy liên hệ với tôi — tôi luôn sẵn sàng lắng nghe.
+        </p>
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="form-group">
+            <label for="name">Tên của bạn</label>
+            <input type="text" id="name" name="name" placeholder="Nguyen Van A" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="message">Tin nhắn</label>
+            <textarea id="message" name="message" rows="5" placeholder="Dự án của bạn là gì?" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <span class="btn-text">Gửi tin nhắn</span>
+            <span class="btn-loading" hidden>Đang gửi...</span>
+          </button>
+          <p class="form-status" id="formStatus" hidden></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 Your Name. Crafted with <span aria-label="love">♥</span> & code.</p>
+      <div class="social-links">
+        <a href="#" aria-label="GitHub">GH</a>
+        <a href="#" aria-label="LinkedIn">LI</a>
+        <a href="#" aria-label="Twitter">TW</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

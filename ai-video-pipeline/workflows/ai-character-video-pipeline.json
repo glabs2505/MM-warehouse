@@ -1,0 +1,585 @@
+{
+  "name": "AI Character Video Pipeline - Infinitalk v2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67801",
+      "name": "📨 Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [180, 460],
+      "webhookId": "ai-video-tg-webhook-001",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CRED_ID",
+          "name": "RungxanhBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "asgn-01",
+              "name": "inputText",
+              "value": "={{ $json.message?.text ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-02",
+              "name": "chatId",
+              "value": "={{ $json.message?.chat?.id?.toString() ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-03",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-04",
+              "name": "avatarImageUrl",
+              "value": "https://REPLACE_WITH_YOUR_AVATAR_IMAGE_URL.jpg",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67802",
+      "name": "🔧 Extract Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [380, 460]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-01",
+              "leftValue": "={{ $json.inputText }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67803",
+      "name": "✅ Has Text?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [580, 460]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "❌ Lỗi: Vui lòng gửi văn bản script để tạo video.\n\nVí dụ: Gửi đoạn script tiếng Việt bất kỳ.",
+        "additionalFields": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67804",
+      "name": "❌ Error: No Text",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [780, 640],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CRED_ID",
+          "name": "RungxanhBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "⏳ Đang xử lý script của bạn...\n\n🔄 Quy trình:\n1. GPT viết lại script 60 giây\n2. Tạo giọng đọc AI (OpenAI TTS)\n3. Lưu audio vào Google Drive\n4. Render video avatar (Fal.ai)\n5. Đăng Facebook\n6. Ghi log Google Sheets\n\nVui lòng chờ khoảng *3–10 phút*.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67805",
+      "name": "📢 Notify: Processing",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [780, 280],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CRED_ID",
+          "name": "RungxanhBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: 'Bạn là chuyên gia viết kịch bản video TikTok và Facebook bằng tiếng Việt. Viết lại script đầu vào thành kịch bản video 60 giây hấp dẫn, tự nhiên, phù hợp để đọc thành tiếng. Kịch bản khoảng 150-180 từ. Chỉ trả về nội dung kịch bản thuần túy, không tiêu đề hay giải thích.' }, { role: 'user', content: 'Viết lại script sau thành kịch bản video 60 giây:\\n\\n' + $('🔧 Extract Input').first().json.inputText }], max_tokens: 500, temperature: 0.7 }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67806",
+      "name": "🤖 GPT: Viết lại script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 280]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "asgn-10",
+              "name": "videoScript",
+              "value": "={{ $json.choices[0].message.content.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-11",
+              "name": "chatId",
+              "value": "={{ $('🔧 Extract Input').first().json.chatId }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-12",
+              "name": "avatarImageUrl",
+              "value": "={{ $('🔧 Extract Input').first().json.avatarImageUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-13",
+              "name": "timestamp",
+              "value": "={{ $('🔧 Extract Input').first().json.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67807",
+      "name": "📝 Extract Script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1180, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/speech",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify({ model: 'tts-1', input: $json.videoScript, voice: 'nova', speed: 0.95 }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "audioData"
+            }
+          }
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67808",
+      "name": "🎙️ OpenAI TTS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1380, 280]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ 'tts-' + $('📝 Extract Script').first().json.timestamp.replace(/[:.]/g, '-').slice(0,19) + '.mp3' }}",
+        "inputDataFieldName": "audioData",
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "doNotConvert": true
+            }
+          }
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67809",
+      "name": "☁️ Upload to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [1580, 280],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_GDRIVE_CRED_ID",
+          "name": "Google Drive OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://www.googleapis.com/drive/v3/files/' + $json.id + '/permissions' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify({ type: 'anyone', role: 'reader' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67810",
+      "name": "🔓 Make File Public",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 280],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_WITH_GDRIVE_CRED_ID",
+          "name": "Google Drive OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "asgn-20",
+              "name": "audioUrl",
+              "value": "={{ 'https://drive.google.com/uc?export=download&id=' + $('☁️ Upload to Google Drive').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-21",
+              "name": "audioFileId",
+              "value": "={{ $('☁️ Upload to Google Drive').first().json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-22",
+              "name": "videoScript",
+              "value": "={{ $('📝 Extract Script').first().json.videoScript }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-23",
+              "name": "chatId",
+              "value": "={{ $('📝 Extract Script').first().json.chatId }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-24",
+              "name": "avatarImageUrl",
+              "value": "={{ $('📝 Extract Script').first().json.avatarImageUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "asgn-25",
+              "name": "timestamp",
+              "value": "={{ $('📝 Extract Script').first().json.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67811",
+      "name": "🔗 Build Audio URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1980, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/infinitalk",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Key ' + $env.FAL_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify({ avatar_image_url: $json.avatarImageUrl, audio_url: $json.audioUrl }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67812",
+      "name": "🎬 Submit Fal.ai Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2180, 280]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// ============================================================\n// Poll Fal.ai queue until video ready — max 20 × 30s = 10 min\n// On timeout: notify user via Telegram before throwing error\n// ============================================================\nconst requestId  = $json.request_id;\nconst falApiKey  = $env.FAL_API_KEY;\nconst tgToken    = $env.TELEGRAM_BOT_TOKEN;\nconst MODEL_PATH = 'fal-ai/infinitalk';\n\n// Carry context forward from Build Audio URL node\nconst chatId       = $('🔗 Build Audio URL').first().json.chatId;\nconst videoScript  = $('🔗 Build Audio URL').first().json.videoScript;\nconst timestamp    = $('🔗 Build Audio URL').first().json.timestamp;\nconst avatarUrl    = $('🔗 Build Audio URL').first().json.avatarImageUrl;\nconst audioFileId  = $('🔗 Build Audio URL').first().json.audioFileId;\n\nconst statusUrl = `https://queue.fal.run/${MODEL_PATH}/requests/${requestId}/status`;\nconst resultUrl = `https://queue.fal.run/${MODEL_PATH}/requests/${requestId}`;\nconst authHeader = { 'Authorization': `Key ${falApiKey}` };\n\nconst MAX_ATTEMPTS = 20;\nconst DELAY_MS     = 30_000; // 30 giây mỗi lần\nconst sleep = (ms) => new Promise(r => setTimeout(r, ms));\n\n// Helper: gửi Telegram message trực tiếp từ code node\nasync function sendTelegram(text) {\n  if (!tgToken || !chatId) return;\n  try {\n    await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'Markdown' })\n    });\n  } catch (e) {\n    console.log('Telegram notify failed:', e.message);\n  }\n}\n\nlet attempt  = 0;\nlet videoUrl = null;\n\nwhile (attempt < MAX_ATTEMPTS) {\n  await sleep(DELAY_MS);\n\n  const statusRes  = await fetch(statusUrl, { headers: authHeader });\n  if (!statusRes.ok) {\n    throw new Error(`Fal.ai status API lỗi: HTTP ${statusRes.status}`);\n  }\n\n  const statusData = await statusRes.json();\n  const status = statusData.status ?? statusData.state ?? 'UNKNOWN';\n\n  console.log(`[Poll ${attempt + 1}/${MAX_ATTEMPTS}] requestId=${requestId} status=${status}`);\n\n  if (status === 'COMPLETED') {\n    const resultRes  = await fetch(resultUrl, { headers: authHeader });\n    const resultData = await resultRes.json();\n\n    // Thử nhiều tên field khác nhau tuỳ version API Fal.ai\n    videoUrl = resultData?.video?.url\n            ?? resultData?.video_url\n            ?? resultData?.output?.video?.url\n            ?? resultData?.outputs?.video?.url\n            ?? null;\n\n    if (!videoUrl) {\n      throw new Error(`Video render xong nhưng không tìm thấy URL. Response: ${JSON.stringify(resultData)}`);\n    }\n    break;\n  }\n\n  if (status === 'FAILED' || status === 'ERROR') {\n    const errMsg = statusData.error ?? statusData.detail ?? JSON.stringify(statusData);\n    await sendTelegram(`❌ *Fal.ai render thất bại*\\n\\nLỗi: \\`${errMsg}\\`\\n\\nVui lòng kiểm tra API key và thử lại.`);\n    throw new Error(`Fal.ai job thất bại: ${errMsg}`);\n  }\n\n  attempt++;\n}\n\n// Timeout — gửi cảnh báo cho user TRƯỚC khi throw error\nif (!videoUrl) {\n  const minutes = (MAX_ATTEMPTS * DELAY_MS) / 60000;\n  await sendTelegram(\n    `⚠️ *Cảnh báo: Video chưa render xong*\\n\\n` +\n    `Đã chờ ${minutes} phút mà Fal.ai chưa xong.\\n` +\n    `Có thể Fal.ai đang quá tải hoặc input không hợp lệ.\\n\\n` +\n    `🔧 *Request ID để kiểm tra thủ công:*\\n\\`${requestId}\\`\\n\\n` +\n    `Thử lại bằng cách gửi script mới cho bot.`\n  );\n  throw new Error(`Timeout sau ${MAX_ATTEMPTS} lần thử (${minutes} phút). requestId=${requestId}`);\n}\n\nreturn [{\n  json: {\n    videoUrl,\n    requestId,\n    chatId,\n    videoScript,\n    timestamp,\n    avatarUrl,\n    audioFileId\n  }\n}];"
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67813",
+      "name": "⏳ Poll Fal.ai Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2380, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://graph-video.facebook.com/v19.0/' + $env.FB_PAGE_ID + '/videos' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "={{ $env.FB_PAGE_ACCESS_TOKEN }}"
+            },
+            {
+              "name": "file_url",
+              "value": "={{ $json.videoUrl }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ 'Video AI - ' + $json.timestamp.slice(0, 10) }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.videoScript.slice(0, 500) }}"
+            },
+            {
+              "name": "published",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67814",
+      "name": "📘 Facebook: Đăng video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2580, 280]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "VideoLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('⏳ Poll Fal.ai Status').first().json.timestamp }}",
+            "Script 60s": "={{ $('⏳ Poll Fal.ai Status').first().json.videoScript }}",
+            "Video URL": "={{ $('⏳ Poll Fal.ai Status').first().json.videoUrl }}",
+            "Facebook ID": "={{ $json.id ?? 'Error - check execution log' }}",
+            "Audio File ID": "={{ $('⏳ Poll Fal.ai Status').first().json.audioFileId }}",
+            "Status": "Đã đăng Facebook"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67815",
+      "name": "📊 Google Sheets: Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2780, 280],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GSHEETS_CRED_ID",
+          "name": "Google Sheets OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('⏳ Poll Fal.ai Status').first().json.chatId }}",
+        "text": "=✅ *Video AI đã tạo và đăng thành công!*\n\n🎬 *Xem video:*\n{{ $('⏳ Poll Fal.ai Status').first().json.videoUrl }}\n\n📘 *Facebook:* {{ $('📘 Facebook: Đăng video').first().json.id ? '✅ Đã đăng (ID: ' + $('📘 Facebook: Đăng video').first().json.id + ')' : '❌ Lỗi đăng' }}\n\n📅 {{ $now.setZone('Australia/Sydney').toFormat('dd/MM/yyyy HH:mm') }} AEST\n📊 Đã ghi vào Google Sheets.",
+        "additionalFields": {
+          "parse_mode": "Markdown",
+          "disable_web_page_preview": false
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67816",
+      "name": "✅ Telegram: Thành công",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2980, 280],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CRED_ID",
+          "name": "RungxanhBot"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67817",
+      "name": "🚨 Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [180, 700]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_ADMIN_CHAT_ID }}",
+        "text": "=🚨 *Lỗi trong AI Video Pipeline!*\n\n📋 *Workflow:* {{ $json.workflow?.name ?? 'AI Video Pipeline' }}\n❌ *Lỗi:* `{{ $json.execution?.error?.message ?? 'Unknown error' }}`\n🔗 *Node cuối:* {{ $json.execution?.lastNodeExecuted ?? 'N/A' }}\n⏰ {{ $now.setZone('Australia/Sydney').toFormat('dd/MM/yyyy HH:mm:ss') }} AEST\n\n🔧 Kiểm tra: http://localhost:5678/executions",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "c1a2b3d4-e5f6-7890-a1b2-c3d4e5f67818",
+      "name": "🚨 Telegram: Thông báo lỗi",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [380, 700],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CRED_ID",
+          "name": "RungxanhBot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "📨 Telegram Trigger": {
+      "main": [[{ "node": "🔧 Extract Input", "type": "main", "index": 0 }]]
+    },
+    "🔧 Extract Input": {
+      "main": [[{ "node": "✅ Has Text?", "type": "main", "index": 0 }]]
+    },
+    "✅ Has Text?": {
+      "main": [
+        [{ "node": "📢 Notify: Processing", "type": "main", "index": 0 }],
+        [{ "node": "❌ Error: No Text",     "type": "main", "index": 0 }]
+      ]
+    },
+    "📢 Notify: Processing": {
+      "main": [[{ "node": "🤖 GPT: Viết lại script", "type": "main", "index": 0 }]]
+    },
+    "🤖 GPT: Viết lại script": {
+      "main": [[{ "node": "📝 Extract Script", "type": "main", "index": 0 }]]
+    },
+    "📝 Extract Script": {
+      "main": [[{ "node": "🎙️ OpenAI TTS", "type": "main", "index": 0 }]]
+    },
+    "🎙️ OpenAI TTS": {
+      "main": [[{ "node": "☁️ Upload to Google Drive", "type": "main", "index": 0 }]]
+    },
+    "☁️ Upload to Google Drive": {
+      "main": [[{ "node": "🔓 Make File Public", "type": "main", "index": 0 }]]
+    },
+    "🔓 Make File Public": {
+      "main": [[{ "node": "🔗 Build Audio URL", "type": "main", "index": 0 }]]
+    },
+    "🔗 Build Audio URL": {
+      "main": [[{ "node": "🎬 Submit Fal.ai Job", "type": "main", "index": 0 }]]
+    },
+    "🎬 Submit Fal.ai Job": {
+      "main": [[{ "node": "⏳ Poll Fal.ai Status", "type": "main", "index": 0 }]]
+    },
+    "⏳ Poll Fal.ai Status": {
+      "main": [[{ "node": "📘 Facebook: Đăng video", "type": "main", "index": 0 }]]
+    },
+    "📘 Facebook: Đăng video": {
+      "main": [[{ "node": "📊 Google Sheets: Log", "type": "main", "index": 0 }]]
+    },
+    "📊 Google Sheets: Log": {
+      "main": [[{ "node": "✅ Telegram: Thành công", "type": "main", "index": 0 }]]
+    },
+    "🚨 Error Trigger": {
+      "main": [[{ "node": "🚨 Telegram: Thông báo lỗi", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "tags": [
+    { "id": "tag-ai-video-001", "name": "ai-video" },
+    { "id": "tag-infinitalk-001", "name": "infinitalk" }
+  ],
+  "triggerCount": 1,
+  "id": "ai-character-video-pipeline-v2"
+}
